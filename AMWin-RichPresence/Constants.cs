@@ -36,9 +36,11 @@ namespace AMWin_RichPresence {
         public static string LastFMCredentialTargetName     = "Last FM Password";
         public static int    LastFMTimeBeforeScrobbling     = 20; // seconds
         public static string WebhookCredentialTargetName    = "AMWin-RP Webhook Token";
-        public static string GithubReleasesApiUrl           = "https://api.github.com/repos/PKBeam/AMWin-RP/releases/latest";
-        public static string GithubReleasesUrl              = "https://github.com/PKBeam/AMWin-RP/releases";
-        public static string GithubRepoUrl                  = "https://github.com/PKBeam/AMWin-RP/";
+        // this fork (amanetoki7/AMWin-RP): the update check and the GitHub button point here, not at the upstream (PKBeam/AMWin-RP),
+        // because an upstream release does not have the webhook
+        public static string GithubReleasesApiUrl           = "https://api.github.com/repos/amanetoki7/AMWin-RP/releases/latest";
+        public static string GithubReleasesUrl              = "https://github.com/amanetoki7/AMWin-RP/releases";
+        public static string GithubRepoUrl                  = "https://github.com/amanetoki7/AMWin-RP/";
         public static string DefaultAppleMusicRegion        = "US";
         public static string WindowsStartupFolder => Environment.GetFolderPath(Environment.SpecialFolder.Startup);
         public static string WindowsAppDataFolder => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
