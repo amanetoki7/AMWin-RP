@@ -40,6 +40,7 @@ namespace AMWin_RichPresence {
             Image_GitHub.Source = new BitmapImage(new Uri(imagePath, UriKind.Relative));
             AppleMusicRegion.Text = Properties.Settings.Default.AppleMusicRegion.ToUpper();
             LastfmPassword.Password = GetLastFMPassword();
+            WebhookToken.Password = AppleMusicWebhookClient.ReadToken();
         }
 
         private void CheckBox_RunOnStartup_Click(object sender, RoutedEventArgs e) {
@@ -274,6 +275,10 @@ namespace AMWin_RichPresence {
             SaveSettings();
         }
 
+        private void CheckBox_WebhookEnable_Click(object sender, RoutedEventArgs e) {
+            SaveSettings();
+        }
+
         private void CheckBox_LastfmCleanAlbumName_Click(object sender, RoutedEventArgs e) {
             SaveSettings();
         }
@@ -404,6 +409,35 @@ namespace AMWin_RichPresence {
             }
         }
 
+        private async void SaveWebhookCreds_Click(object sender, RoutedEventArgs e) {
+            // The token goes to the Credential Manager (like the Last.FM password); the URL is stored in Settings
+            try {
+                AppleMusicWebhookClient.WriteToken(WebhookToken.Password);
+            } catch (Exception ex) {
+                Trace.WriteLine(ex.Message);
+                Trace.WriteLine(ex.StackTrace);
+            }
+            SaveSettings();
+
+            var app = (App)Application.Current;
+            app.UpdateWebhookCreds();
+
+            if (Properties.Settings.Default.WebhookEnable) {
+                // Sends the current playback state once, to see whether the URL and the token are accepted
+                var result = await app.TestWebhook();
+                await new MessageBox {
+                    Title = Localisation.Message_Webhook_Title,
+                    Content = result.Ok
+                        ? Localisation.Message_Webhook_Success
+                        : string.Format(Localisation.Message_Webhook_Fail, result.Detail),
+                    IsPrimaryButtonEnabled = false,
+                    IsSecondaryButtonEnabled = false,
+                    Owner = this,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                }.ShowDialogAsync();
+            }
+        }
+
         public static string GetLastFMPassword() {
             // Read the stored password from Windows Credential Manager and use it to log into Last.FM
             var cred = CredentialManager.ReadCredential(applicationName: Constants.LastFMCredentialTargetName);
@@ -440,6 +474,12 @@ namespace AMWin_RichPresence {
         private void NavItemScrobbling_Click(object sender, RoutedEventArgs e) {
             ScrollViewerSettings.ScrollToVerticalOffset(
                 SectionTitleScrobbling.TranslatePoint(new Point(0, 0), ScrollViewerTop).Y
+            );
+        }
+
+        private void NavItemWebhook_Click(object sender, RoutedEventArgs e) {
+            ScrollViewerSettings.ScrollToVerticalOffset(
+                SectionTitleWebhook.TranslatePoint(new Point(0, 0), ScrollViewerTop).Y
             );
         }
     }

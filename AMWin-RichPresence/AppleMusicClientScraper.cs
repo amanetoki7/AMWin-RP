@@ -27,6 +27,13 @@ namespace AMWin_RichPresence {
         public string? SongUrl = null;
         public string? ArtistUrl = null;
         public int? CurrentTime = null;
+        // Playback position as read from the Apple Music window at ScrapedAt (used by the webhook client).
+        // ProgressFraction is the scrubber position (0..1), null if the scrubber could not be read.
+        // UiCurrentTime / UiDuration are the timestamps shown in the app (seconds), null when they are not visible.
+        public double? ProgressFraction = null;
+        public int? UiCurrentTime = null;
+        public int? UiDuration = null;
+        public DateTime ScrapedAt = DateTime.UtcNow;
         public List<LyricLine>? SyncedLyrics = null;
         public bool LyricsSearched = false;
 
@@ -93,6 +100,10 @@ namespace AMWin_RichPresence {
         };
 
         private static readonly Regex ComposerPerformerRegex = new Regex(@"By\s.*?\s\u2014", RegexOptions.Compiled);
+
+        // names of the play/pause button (the button is named after what pressing it does: "Play" = currently paused)
+        private static readonly HashSet<string?> PlayButtonNames = ["Play", "再生"];
+        private static readonly HashSet<string?> PauseButtonNames = ["Pause", "一時停止"];
 
         public delegate void RefreshHandler(AppleMusicInfo? newInfo);
         string? lastFmApiKey;
@@ -280,10 +291,13 @@ namespace AMWin_RichPresence {
             var playPauseButton = amSongPanel.FindFirstChild("TransportControl_PlayPauseStop");
             var songProgressSlider = (isMiniPlayer ? amSongPanel.FindFirstChild("Scrubber") : amSongPanel.FindFirstChild("LCD")?.FindFirstChild("LCDScrubber"))?.Patterns.RangeValue.Pattern;
             var songProgressPercent = songProgressSlider == null ? 0 : songProgressSlider.Value / songProgressSlider.Maximum;
+            currentSong.ProgressFraction = songProgressSlider == null || !double.IsFinite(songProgressPercent) ? null : Math.Clamp(songProgressPercent, 0, 1);
+            currentSong.ScrapedAt = DateTime.UtcNow;
 
-            // grab playback status directly from Apple Music for English languages
-            if (playPauseButton?.Name == "Play" || playPauseButton?.Name == "Pause") {
-                currentSong.IsPaused = playPauseButton.Name == "Play";
+            // grab playback status directly from Apple Music for English and Japanese languages
+            var playPauseName = playPauseButton?.Name;
+            if (PlayButtonNames.Contains(playPauseName) || PauseButtonNames.Contains(playPauseName)) {
+                currentSong.IsPaused = PlayButtonNames.Contains(playPauseName);
 
             } else { // ... otherwise fallback to tracking song progress
                 currentSong.IsPaused = previousSongProgress != null && songProgressPercent == previousSongProgress;
@@ -308,6 +322,8 @@ namespace AMWin_RichPresence {
                 currentSong.PlaybackStart = DateTime.UtcNow - new TimeSpan(0, 0, currentTime ?? 0);
                 currentSong.PlaybackEnd = DateTime.UtcNow + new TimeSpan(0, 0, remainingDuration ?? 0);
             }
+            currentSong.UiCurrentTime = currentTime;
+            currentSong.UiDuration = currentTime != null && remainingDuration != null ? currentTime + remainingDuration : null;
 
             // potentially slow HTTP request
             // wait up to 2s for the req to finish

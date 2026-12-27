@@ -35,6 +35,7 @@ namespace AMWin_RichPresence {
         public static string DiscordAppleMusicPauseImageKey = "applemusicpause1024x";
         public static string LastFMCredentialTargetName     = "Last FM Password";
         public static int    LastFMTimeBeforeScrobbling     = 20; // seconds
+        public static string WebhookCredentialTargetName    = "AMWin-RP Webhook Token";
         public static string GithubReleasesApiUrl           = "https://api.github.com/repos/PKBeam/AMWin-RP/releases/latest";
         public static string GithubReleasesUrl              = "https://github.com/PKBeam/AMWin-RP/releases";
         public static string GithubRepoUrl                  = "https://github.com/PKBeam/AMWin-RP/";

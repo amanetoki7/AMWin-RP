@@ -50,6 +50,29 @@ The Last.FM password is stored in [Windows Credentials Manager](https://support.
 ### ListenBrainz 
 You can scrobble to ListenBrainz by adding your user token in the settings.
 
+## Webhook (folita)
+This fork can notify a web service of what you are playing, so that the song can be shown on a web page in real time.
+It was written for [folita](https://folita.me)'s "Apple Music (Windows)" integration, but any endpoint that accepts the request below works.
+
+1. Issue a push token on the service (folita: Integrations › "Apple Music（Windows）で聴いている曲").
+2. Open the settings, go to **Webhook**, enable **folita (Webhook)**, enter the URL (`https://folita.me/api/music_push`) and the token, then press **Save and test**.
+
+The token is stored in the Windows Credential Manager. Only `https://` URLs are accepted.
+
+A notification is one HTTP request:
+```
+POST <URL>
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{ "event": "playing" | "paused" | "stopped",
+  "track": { "title", "artist", "album", "artists": [], "durationMs", "image", "url", "artistUrl" },
+  "positionMs": 75000, "progress": 0.35, "ageMs": 120, "region": "jp", "client": "AMWin-RP/x.y.z" }
+```
+- It is sent right away when the song, the play/pause state or the song's metadata changes, every 5 seconds while playing, and every 30 seconds while paused.
+- `stopped` is sent once when there is no song any more (Apple Music was closed) and when AMWin-RP exits.
+- `durationMs`, `image`, `url` and `artistUrl` are left out until they are known; `positionMs` is left out when only the fraction (`progress`) is known.
+
 ## Reporting Bugs
 Before creating a new issue, please make sure your problem does not fall under an existing issue.  
 If you are reporting a problem, please attach any relevant `.log` files (found in `%localappdata%\AMWin-RichPresence`).

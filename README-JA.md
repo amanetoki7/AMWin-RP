@@ -48,6 +48,29 @@ Last.FMのパスワードは、ローカルWindowsアカウントの[Windows資�
 ### ListenBrainz
 設定でユーザートークンを追加することで、ListenBrainzへのスクロブルが可能です。
 
+## Webhook（folita）
+このフォークは、再生中の曲を Web サービスに通知できます（Web ページに「いま聴いている曲」をリアルタイムで表示するため）。
+[folita](https://folita.me) の連携「Apple Music（Windows）で聴いている曲」向けに作っていますが、下の形のリクエストを受け取れるエンドポイントならどこでも使えます。
+
+1. サービス側でプッシュ用トークンを発行します（folita: 連携 › 「Apple Music（Windows）で聴いている曲」）。
+2. 設定を開き、**Webhook** の **folita（Webhook）** を有効にして、URL（`https://folita.me/api/music_push`）とトークンを入力し、**保存してテスト** を押します。
+
+トークンは Windows の資格情報マネージャーに保存します。URL は `https://` だけを受け付けます。
+
+通知は 1 回の HTTP リクエストです:
+```
+POST <URL>
+Authorization: Bearer <トークン>
+Content-Type: application/json
+
+{ "event": "playing" | "paused" | "stopped",
+  "track": { "title", "artist", "album", "artists": [], "durationMs", "image", "url", "artistUrl" },
+  "positionMs": 75000, "progress": 0.35, "ageMs": 120, "region": "jp", "client": "AMWin-RP/x.y.z" }
+```
+- 曲・再生 / 一時停止・曲の情報が変わったときはすぐに、再生中は 5 秒ごと、一時停止中は 30 秒ごとに送ります。
+- 曲が無くなったとき（Apple Music を閉じたとき）と AMWin-RP を終了するときに、`stopped` を 1 回送ります。
+- `durationMs`・`image`・`url`・`artistUrl` は分かるまで省きます。位置が割合（`progress`）でしか分からないあいだは `positionMs` を省きます。
+
 ## バグ報告
 新しくIssueを作成する前に、同様の問題が既に報告されていないか確認してください。
 問題を報告する際は、関連するログファイル（`%localappdata%\AMWin-RichPresence` にあります）を添付してください。

@@ -81,5 +81,11 @@
     <Setting Name="DiscordClientPreference" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
+    <Setting Name="WebhookEnable" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="WebhookUrl" Type="System.String" Scope="User">
+      <Value Profile="(Default)">https://folita.me/api/music_push</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

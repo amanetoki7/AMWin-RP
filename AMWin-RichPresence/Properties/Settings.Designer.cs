@@ -334,5 +334,29 @@ namespace AMWin_RichPresence.Properties {
                 this["DiscordClientPreference"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool WebhookEnable {
+            get {
+                return ((bool)(this["WebhookEnable"]));
+            }
+            set {
+                this["WebhookEnable"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("https://folita.me/api/music_push")]
+        public string WebhookUrl {
+            get {
+                return ((string)(this["WebhookUrl"]));
+            }
+            set {
+                this["WebhookUrl"] = value;
+            }
+        }
     }
 }

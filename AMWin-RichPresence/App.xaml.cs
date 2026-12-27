@@ -24,6 +24,7 @@ namespace AMWin_RichPresence {
         private AppleMusicDiscordClient discordClient;
         private AppleMusicLastFmScrobbler lastFmScrobblerClient;
         private AppleMusicListenBrainzScrobbler listenBrainzScrobblerClient;
+        private AppleMusicWebhookClient webhookClient;
         private Logger? logger;
 
         internal static string NormalizeLanguageCode(string? languageCode) {
@@ -132,8 +133,18 @@ namespace AMWin_RichPresence {
             listenBrainzScrobblerClient = new AppleMusicListenBrainzScrobbler(region: amRegion, logger: logger);
             _ = listenBrainzScrobblerClient.init(listenBrainzCredentials);
 
+            // start webhook client
+            webhookClient = new AppleMusicWebhookClient(logger);
+
             // start Apple Music scraper
             amScraper = new(lastFMApiKey, Constants.RefreshPeriod, classicalComposerAsArtist, AMWin_RichPresence.Properties.Settings.Default.AppleMusicRegion, (newInfo) => {
+
+                // Webhook update (every state is reported: playing, paused, and no song / Apple Music closed)
+                try {
+                    webhookClient.Update(newInfo);
+                } catch (Exception ex) {
+                    logger?.Log($"[Webhook] {ex}");
+                }
 
                 // don't update scraper if Apple Music is paused or not open
                 if (newInfo != null && (AMWin_RichPresence.Properties.Settings.Default.ShowRPWhenMusicPaused || !newInfo.IsPaused)) {
@@ -179,6 +190,7 @@ namespace AMWin_RichPresence {
         private void Application_Exit(object sender, ExitEventArgs e) {
             taskbarIcon?.Dispose();
             discordClient.Disable();
+            webhookClient.Stop();
             logger?.Log("Application finished");
         }
 
@@ -196,6 +208,14 @@ namespace AMWin_RichPresence {
 
         internal async Task<bool> UpdateListenBrainzCreds() {
             return await listenBrainzScrobblerClient.UpdateCredsAsync(listenBrainzCredentials);
+        }
+
+        internal void UpdateWebhookCreds() {
+            webhookClient.ReloadCredentials();
+        }
+
+        internal Task<AppleMusicWebhookClient.Result> TestWebhook() {
+            return webhookClient.TestAsync();
         }
 
         internal void UpdateRegion() {
